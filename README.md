@@ -106,4 +106,4 @@ dotnet build .\Silksong_HealthBar.sln -c Release `
 
 下载：[Thunderstore](https://thunderstore.io/c/hollow-knight-silksong/p/XiaohaiMod/ShowDamage_HealthBar/)
 
-本项目代码按 [CC BY 4.0](LICENSE) 发布，二次发布与修改请保留作者署名。游戏及其资源版权归原权利人所有。
+本项目代码按 [MIT License](LICENSE) 发布，二次发布与修改须保留版权与许可声明。游戏及其资源版权归原权利人所有。
