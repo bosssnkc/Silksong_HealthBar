@@ -10,6 +10,8 @@ namespace HealthbarPlugin
         private Rect windowRect = new Rect(20, 20, 400, 600);
         private Vector2 scrollPosition = Vector2.zero;
         private bool isEnglish = false; // 默认中文
+        private CursorLockMode previousCursorLockMode;
+        private bool previousCursorVisible;
         
         // 语言文本字典
         private Dictionary<string, string> texts = new Dictionary<string, string>
@@ -158,8 +160,8 @@ namespace HealthbarPlugin
             {"seconds_cn", "秒"},
             {"seconds_en", "s"},
 
-            {"display_tips_cn","提示:如果开关失效,可以将对应组件颜色改为#00000000达到隐藏的效果" },
-            {"display_tips_en","Tip: If toggles don't work, you can change the component color to #00000000 to hide it" }
+            {"display_tips_cn","修改后点击“保存配置”立即应用；关闭的血条会被清理。" },
+            {"display_tips_en","Click Save Config to apply changes immediately; disabled bars are removed." }
         };
         
         private string GetText(string key)
@@ -174,7 +176,38 @@ namespace HealthbarPlugin
             if (Input.GetKeyDown(Plugin.ConfigGUI_Hotkey.Value))
             {
                 showGUI = !showGUI;
+                if (showGUI)
+                {
+                    previousCursorLockMode = Cursor.lockState;
+                    previousCursorVisible = Cursor.visible;
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                }
+                else
+                {
+                    RestoreCursor();
+                }
             }
+
+            if (showGUI)
+            {
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible = true;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (showGUI)
+            {
+                RestoreCursor();
+            }
+        }
+
+        private void RestoreCursor()
+        {
+            Cursor.lockState = previousCursorLockMode;
+            Cursor.visible = previousCursorVisible;
         }
         
         void OnGUI()
@@ -420,17 +453,8 @@ namespace HealthbarPlugin
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(GetText("save_config")))
             {
-                // 触发配置保存
                 Plugin.Instance.Config.Save();
-                if (Plugin.HealthBarNumbersInsideBar.Value)
-                {
-                    Plugin. HealthBarNumbersVerticalOffset.Value = -0.03f;
-
-                }
-                // 重新创建所有血条以应用新配置
                 RecreateAllHealthBars();
-                
-
             }
             
             if (GUILayout.Button(GetText("reset_defaults")))
@@ -442,6 +466,7 @@ namespace HealthbarPlugin
             if (GUILayout.Button(GetText("close_panel")))
             {
                 showGUI = false;
+                RestoreCursor();
             }
             
             GUI.DragWindow();
@@ -460,27 +485,7 @@ namespace HealthbarPlugin
                     DamageTextManager.Instance.ClearAllDamageTexts();
                 }
                 
-                // 查找并重新创建所有Boss血条
-                BossHealthBar[] bossHealthBars = FindObjectsByType<BossHealthBar>(FindObjectsSortMode.None);
-                foreach (var bossHealthBar in bossHealthBars)
-                {
-                    if (bossHealthBar != null)
-                    {
-                        bossHealthBar.RecreateHealthBar();
-                    }
-                }
-                
-                // 查找并重新创建所有普通敌人血条
-                EnemyHealthBar[] enemyHealthBars = FindObjectsByType<EnemyHealthBar>(FindObjectsSortMode.None);
-                foreach (var enemyHealthBar in enemyHealthBars)
-                {
-                    if (enemyHealthBar != null)
-                    {
-                        enemyHealthBar.RecreateHealthBar();
-                    }
-                }
-                
-
+                HealthBarCoordinator.RefreshAllViews();
             }
             catch (System.Exception e)
             {
@@ -525,7 +530,7 @@ namespace HealthbarPlugin
                 // BOSS血条配置
                 Plugin.BossHealthThreshold.Value = 105;
                 Plugin.BossHealthBarFillColor.Value = "#beb8b8ff";
-                Plugin.BossHealthBarBackgroundColor.Value = "#000000ff";
+                Plugin.BossHealthBarBackgroundColor.Value = "#00000080";
                 Plugin.BossHealthBarWidth.Value = 900f;
                 Plugin.BossHealthBarHeight.Value = 25f;
                 Plugin.BossHealthBarBottomPosition.Value = true;
@@ -552,12 +557,6 @@ namespace HealthbarPlugin
                 Plugin.CustomTextureScaleMode.Value = 1;
                 
 
-                
-                // 应用血量数字在血条内部的特殊设置
-                if (Plugin.HealthBarNumbersInsideBar.Value)
-                {
-                    Plugin.HealthBarNumbersVerticalOffset.Value = -0.03f;
-                }
                 
                 // 保存配置
                 Plugin.Instance.Config.Save();

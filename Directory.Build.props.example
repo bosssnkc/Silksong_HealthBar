@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <GameDir>D:\Games\Hollow Knight Silksong</GameDir>
+    <BepInExDir>$(GameDir)\BepInEx</BepInExDir>
+  </PropertyGroup>
+</Project>

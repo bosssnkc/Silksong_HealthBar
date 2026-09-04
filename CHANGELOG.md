@@ -1,5 +1,20 @@
 # Changelog / 更新日志
 
+## Version 2.1.0
+
+- Rebuilt the project as an SDK-style `netstandard2.1` library with portable `GameDir` and `BepInExDir` build properties.
+- Revalidated the damage hook against the latest `HealthManager.TakeDamage(HitInstance)` implementation.
+- Fixed redirected damage tracking through `HealthManager.SendDamageTo`.
+- Removed the eager `HealthManager.Awake` hook; health bar UI is now created only after real player damage.
+- Made enemy bars, boss bars, and damage numbers independent display features.
+- Replaced unbounded per-hit Canvas/coroutine allocation with a 32-entry reusable damage-text pool.
+- Replaced oversized rounded-corner textures with small cached textures.
+- Added bounded, validated custom PNG loading and deterministic cleanup on plugin unload.
+- Added configuration ranges, immediate view cleanup/reclassification, repository checks, contributor guidance, and a security policy.
+- Removed all decompiled game source from the repository; local reference source is ignored.
+
+---
+
 ## Version 2.0.4
 
 ### Updates / 更新内容

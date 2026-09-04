@@ -1,0 +1,17 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify repository hygiene and version consistency
+        shell: pwsh
+        run: ./scripts/verify-repository.ps1
