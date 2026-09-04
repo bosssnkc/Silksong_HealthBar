@@ -401,7 +401,9 @@ namespace HealthbarPlugin
         private void ConfigureImages(bool boss)
         {
             Sprite rounded = TextureResources.GetRoundedSprite(boss);
-            Sprite backgroundSprite = boss ? CustomTextureManager.GetBossBackgroundTexture() : null;
+            Sprite backgroundSprite = boss
+                ? CustomTextureManager.GetBossBackgroundTexture()
+                : CustomTextureManager.GetEnemyBackgroundTexture();
 
             GameObject background = new GameObject("Background", typeof(RectTransform), typeof(Image));
             RectTransform backgroundRect = background.GetComponent<RectTransform>();
@@ -409,7 +411,9 @@ namespace HealthbarPlugin
             Stretch(backgroundRect, 0f, 0f, 0f, 0f);
             backgroundImage = background.GetComponent<Image>();
             backgroundImage.sprite = backgroundSprite != null ? backgroundSprite : rounded ?? TextureResources.SolidSprite;
-            backgroundImage.color = ParseColor(boss ? Plugin.BossHealthBarBackgroundColor.Value : Plugin.HealthBarBackgroundColor.Value, new Color(0f, 0f, 0f, 0.5f));
+            backgroundImage.color = backgroundSprite != null
+                ? Color.white
+                : ParseColor(boss ? Plugin.BossHealthBarBackgroundColor.Value : Plugin.HealthBarBackgroundColor.Value, new Color(0f, 0f, 0f, 0.5f));
             backgroundImage.raycastTarget = false;
             backgroundImage.preserveAspect = backgroundSprite != null && Plugin.CustomTextureScaleMode.Value == 2;
 

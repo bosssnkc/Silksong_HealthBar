@@ -137,6 +137,7 @@ namespace HealthbarPlugin
     {
         private const int MaximumFileBytes = 8 * 1024 * 1024;
         private const int MaximumDimension = 4096;
+        private const byte MinimumVisibleAlpha = 4;
 
         private static readonly Dictionary<string, Sprite> Cache = new Dictionary<string, Sprite>(StringComparer.OrdinalIgnoreCase);
         private static string textureFolderPath;
@@ -149,17 +150,22 @@ namespace HealthbarPlugin
 
         public static Sprite GetEnemyHealthBarTexture()
         {
-            return Plugin.UseCustomTextures.Value ? Load("HpBar.png") : null;
+            return Plugin.UseCustomTextures.Value ? Load("HpBar.png", Plugin.TrimCustomTextureMargins.Value) : null;
         }
 
         public static Sprite GetBossHealthBarTexture()
         {
-            return Plugin.UseCustomTextures.Value ? Load("HpBar_Boss.png") : null;
+            return Plugin.UseCustomTextures.Value ? Load("HpBar_Boss.png", Plugin.TrimCustomTextureMargins.Value) : null;
+        }
+
+        public static Sprite GetEnemyBackgroundTexture()
+        {
+            return Plugin.UseCustomEnemyBackground.Value ? Load("BG_Enemy.png", false) : null;
         }
 
         public static Sprite GetBossBackgroundTexture()
         {
-            return Plugin.UseCustomBossBackground.Value ? Load("BG_Boss.png") : null;
+            return Plugin.UseCustomBossBackground.Value ? Load("BG_Boss.png", false) : null;
         }
 
         public static void ApplyCustomTexture(Image image, Sprite sprite, Vector2 size)
@@ -200,10 +206,12 @@ namespace HealthbarPlugin
             Cache.Clear();
         }
 
-        private static Sprite Load(string fileName)
+        private static Sprite Load(string fileName, bool trimTransparentMargins)
         {
+            string cacheKey = fileName + (trimTransparentMargins ? "|trim" : "|full");
+            Texture2D texture = null;
             Sprite cached;
-            if (Cache.TryGetValue(fileName, out cached))
+            if (Cache.TryGetValue(cacheKey, out cached))
             {
                 return cached;
             }
@@ -219,13 +227,13 @@ namespace HealthbarPlugin
                 FileInfo info = new FileInfo(path);
                 if (!info.Exists)
                 {
-                    Cache[fileName] = null;
+                    Cache[cacheKey] = null;
                     return null;
                 }
                 if (info.Length <= 0 || info.Length > MaximumFileBytes)
                 {
                     Plugin.logger?.LogWarning($"忽略尺寸异常的材质文件: {path}");
-                    Cache[fileName] = null;
+                    Cache[cacheKey] = null;
                     return null;
                 }
 
@@ -235,32 +243,95 @@ namespace HealthbarPlugin
                 if (!TryReadPngDimensions(data, out width, out height) || width > MaximumDimension || height > MaximumDimension)
                 {
                     Plugin.logger?.LogWarning($"忽略无效或分辨率过大的 PNG: {path}");
-                    Cache[fileName] = null;
+                    Cache[cacheKey] = null;
                     return null;
                 }
 
-                Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 texture.name = "HealthBar.Custom." + fileName;
                 texture.wrapMode = TextureWrapMode.Clamp;
                 texture.filterMode = FilterMode.Bilinear;
                 if (!ImageConversion.LoadImage(texture, data, false))
                 {
                     UnityEngine.Object.Destroy(texture);
-                    Cache[fileName] = null;
+                    Cache[cacheKey] = null;
                     return null;
                 }
 
-                Sprite sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), new Vector2(0.5f, 0.5f), 100f);
+                Rect spriteRect = new Rect(0f, 0f, texture.width, texture.height);
+                if (trimTransparentMargins)
+                {
+                    bool trimmed;
+                    if (!TryGetVisibleRect(texture, out spriteRect, out trimmed))
+                    {
+                        Plugin.logger?.LogWarning($"忽略完全透明的填充材质: {path}");
+                        UnityEngine.Object.Destroy(texture);
+                        Cache[cacheKey] = null;
+                        return null;
+                    }
+
+                    if (trimmed)
+                    {
+                        Plugin.logger?.LogInfo($"已裁剪填充材质透明边距: {fileName} -> {spriteRect.width:F0}x{spriteRect.height:F0}");
+                    }
+                }
+
+                Sprite sprite = Sprite.Create(texture, spriteRect, new Vector2(0.5f, 0.5f), 100f);
                 sprite.name = texture.name;
-                Cache[fileName] = sprite;
+                Cache[cacheKey] = sprite;
                 return sprite;
             }
             catch (Exception exception)
             {
+                if (texture != null)
+                {
+                    UnityEngine.Object.Destroy(texture);
+                }
                 Plugin.logger?.LogWarning($"读取材质失败 {path}: {exception.Message}");
-                Cache[fileName] = null;
+                Cache[cacheKey] = null;
                 return null;
             }
+        }
+
+        private static bool TryGetVisibleRect(Texture2D texture, out Rect rect, out bool trimmed)
+        {
+            rect = default;
+            trimmed = false;
+            if (texture == null || texture.width <= 0 || texture.height <= 0)
+            {
+                return false;
+            }
+
+            Color32[] pixels = texture.GetPixels32();
+            int minX = texture.width;
+            int minY = texture.height;
+            int maxX = -1;
+            int maxY = -1;
+            for (int y = 0; y < texture.height; y++)
+            {
+                int row = y * texture.width;
+                for (int x = 0; x < texture.width; x++)
+                {
+                    if (pixels[row + x].a < MinimumVisibleAlpha)
+                    {
+                        continue;
+                    }
+
+                    minX = Mathf.Min(minX, x);
+                    minY = Mathf.Min(minY, y);
+                    maxX = Mathf.Max(maxX, x);
+                    maxY = Mathf.Max(maxY, y);
+                }
+            }
+
+            if (maxX < minX || maxY < minY)
+            {
+                return false;
+            }
+
+            rect = new Rect(minX, minY, maxX - minX + 1, maxY - minY + 1);
+            trimmed = minX != 0 || minY != 0 || maxX != texture.width - 1 || maxY != texture.height - 1;
+            return true;
         }
 
         private static bool TryReadPngDimensions(byte[] data, out int width, out int height)

@@ -13,7 +13,10 @@ namespace HealthbarPlugin
     {
         public const string PluginGuid = "com.Xiaohai.HealthbarAndDamageShow";
         public const string PluginName = "Healthbar&DamageShow";
-        public const string PluginVersion = "2.1.0";
+        public const string PluginVersion = "2.1.1";
+
+        internal const float EnemyFillMarginMaximum = 40f;
+        internal const float BossFillMarginMaximum = 80f;
 
         // Keep the old constant names for binary/source compatibility with integrations.
         public const string PLUGIN_GUID = PluginGuid;
@@ -69,6 +72,8 @@ namespace HealthbarPlugin
 
         public static ConfigEntry<bool> UseCustomTextures;
         public static ConfigEntry<int> CustomTextureScaleMode;
+        public static ConfigEntry<bool> TrimCustomTextureMargins;
+        public static ConfigEntry<bool> UseCustomEnemyBackground;
         public static ConfigEntry<bool> UseCustomBossBackground;
 
         private Harmony harmony;
@@ -156,8 +161,8 @@ namespace HealthbarPlugin
             HealthBarNumbersVerticalOffset = BindRange("HealthBar", "NumbersVerticalOffset", 0.3f, -3f, 3f, "血量文字垂直偏移 / Health text vertical offset");
             HealthBarNumbersInsideBar = Config.Bind("HealthBar", "NumbersInsideBar", false, "在血条内部显示数值 / Put health text inside the bar");
             HealthBarNumbersAutoWhiteOnLowHealth = Config.Bind("HealthBar", "NumbersAutoWhiteOnLowHealth", true, "低血量时使用白字 / Use white text at low health");
-            HealthBarFillMarginTop = BindRange("HealthBar", "FillMarginTop", 2f, 0f, 40f, "填充上边距 / Fill top margin");
-            HealthBarFillMarginBottom = BindRange("HealthBar", "FillMarginBottom", 2f, 0f, 40f, "填充下边距 / Fill bottom margin");
+            HealthBarFillMarginTop = BindRange("HealthBar", "FillMarginTop", 2f, 0f, EnemyFillMarginMaximum, "填充上边距 / Fill top margin");
+            HealthBarFillMarginBottom = BindRange("HealthBar", "FillMarginBottom", 2f, 0f, EnemyFillMarginMaximum, "填充下边距 / Fill bottom margin");
             HealthBarShape = BindRange("HealthBar", "Shape", 1, 1, 2, "形状：1=矩形，2=圆角 / 1=rectangle, 2=rounded");
             HealthBarCornerRadius = BindRange("HealthBar", "CornerRadius", 30, 0, 128, "普通血条圆角半径 / Enemy bar corner radius");
 
@@ -171,15 +176,17 @@ namespace HealthbarPlugin
             ShowBossHealthBarNumbers = Config.Bind("BossHealthBar", "ShowNumbers", true, "显示 BOSS 当前/最大血量 / Show boss health numbers");
             BossHealthBarNumbersColor = Config.Bind("BossHealthBar", "NumbersColor", "#0E0404FF", "BOSS 血量文字颜色 / Boss health text color");
             BossMaxHealth = BindRange("BossHealthBar", "BossMaxHealth", 3000f, 1f, 10000000f, "血条跟踪的最大合理血量 / Maximum health accepted by the overlay");
-            BossHealthBarFillMarginTop = BindRange("BossHealthBar", "FillMarginTop", 2f, 0f, 80f, "BOSS 填充上边距 / Boss fill top margin");
-            BossHealthBarFillMarginBottom = BindRange("BossHealthBar", "FillMarginBottom", 2f, 0f, 80f, "BOSS 填充下边距 / Boss fill bottom margin");
-            BossHealthBarFillMarginLeft = BindRange("BossHealthBar", "FillMarginLeft", 2f, 0f, 80f, "BOSS 填充左边距 / Boss fill left margin");
-            BossHealthBarFillMarginRight = BindRange("BossHealthBar", "FillMarginRight", 2f, 0f, 80f, "BOSS 填充右边距 / Boss fill right margin");
+            BossHealthBarFillMarginTop = BindRange("BossHealthBar", "FillMarginTop", 2f, 0f, BossFillMarginMaximum, "BOSS 填充上边距 / Boss fill top margin");
+            BossHealthBarFillMarginBottom = BindRange("BossHealthBar", "FillMarginBottom", 2f, 0f, BossFillMarginMaximum, "BOSS 填充下边距 / Boss fill bottom margin");
+            BossHealthBarFillMarginLeft = BindRange("BossHealthBar", "FillMarginLeft", 2f, 0f, BossFillMarginMaximum, "BOSS 填充左边距 / Boss fill left margin");
+            BossHealthBarFillMarginRight = BindRange("BossHealthBar", "FillMarginRight", 2f, 0f, BossFillMarginMaximum, "BOSS 填充右边距 / Boss fill right margin");
             BossHealthBarShape = BindRange("BossHealthBar", "Shape", 1, 1, 2, "形状：1=矩形，2=圆角 / 1=rectangle, 2=rounded");
             BossHealthBarCornerRadius = BindRange("BossHealthBar", "CornerRadius", 30, 0, 128, "BOSS 血条圆角半径 / Boss bar corner radius");
 
             UseCustomTextures = Config.Bind("CustomTexture", "Enabled", false, "使用 Texture 文件夹中的自定义材质 / Use custom textures");
             CustomTextureScaleMode = BindRange("CustomTexture", "ScaleMode", 1, 1, 2, "1=拉伸，2=保持比例 / 1=stretch, 2=preserve aspect");
+            TrimCustomTextureMargins = Config.Bind("CustomTexture", "TrimTransparentMargins", true, "自动裁剪填充贴图外围透明像素 / Trim transparent outer pixels from fill textures");
+            UseCustomEnemyBackground = Config.Bind("CustomTexture", "EnemyBackgroundEnabled", false, "使用 BG_Enemy.png / Use BG_Enemy.png");
             UseCustomBossBackground = Config.Bind("CustomTexture", "BossBackgroundEnabled", false, "使用 BG_Boss.png / Use BG_Boss.png");
         }
 

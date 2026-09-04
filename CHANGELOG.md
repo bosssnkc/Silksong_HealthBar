@@ -1,5 +1,15 @@
 # Changelog / 更新日志
 
+## Version 2.1.1
+
+- Fixed the in-game fill-margin sliders so they expose the full validated enemy (`0–40`) and boss (`0–80`) ranges.
+- Added optional `BG_Enemy.png` support for normal-enemy health-bar backgrounds.
+- Added transparent-border trimming for custom fill textures, enabled by default, so visible fill matches the real health percentage.
+- Expanded the installation, texture-directory, BepInEx troubleshooting, Linux/Proton, hotkey, and English tutorial documentation.
+- Preserved independent enemy-bar, boss-bar, and damage-text controls introduced in 2.1.0.
+
+---
+
 ## Version 2.1.0
 
 - Rebuilt the project as an SDK-style `netstandard2.1` library with portable `GameDir` and `BepInExDir` build properties.

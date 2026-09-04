@@ -13,18 +13,37 @@ English: Displays enemy and boss health bars plus damage numbers caused by the p
 - 正确支持 `HealthManager.SendDamageTo` 的伤害重定向。
 - 血条、BOSS 血条和伤害数字可独立关闭；配置保存后立即清理或重建已有 UI。
 - 伤害数字使用上限为 32 的对象池，避免每次命中创建 Canvas 和协程。
-- 支持矩形、低分辨率缓存圆角以及本地 PNG 自定义材质。
+- 支持矩形、低分辨率缓存圆角、本地 PNG 自定义材质，以及普通敌人/BOSS 独立背景图。
+- 自定义填充图默认自动裁掉外围透明像素，避免血条首次受击看似不减少、未死亡就提前显示为空。
 - 自定义 PNG 限制为 8 MiB、最大 `4096×4096`，无网络访问。
 
 ## 安装
 
-1. 为游戏安装 BepInEx 5。
+1. 安装维护中的 [BepInExPack for Silksong](https://thunderstore.io/c/hollow-knight-silksong/p/silksong_modding/BepInExPack_Silksong/)（BepInEx 5）。
 2. 将 `Silksong_HealthBar.dll` 放入 `BepInEx/plugins/HealthBar/`。
 3. 可选：在 DLL 同目录创建 `Texture/`，放入：
    - `HpBar.png`：普通敌人血条填充；
+   - `BG_Enemy.png`：普通敌人血条背景；
    - `HpBar_Boss.png`：BOSS 血条填充；
    - `BG_Boss.png`：BOSS 血条背景。
 4. 启动游戏。配置文件位于 `BepInEx/config/com.Xiaohai.HealthbarAndDamageShow.cfg`。
+
+正确目录结构：
+
+```text
+Hollow Knight Silksong/
+└─ BepInEx/
+   └─ plugins/
+      └─ HealthBar/
+         ├─ Silksong_HealthBar.dll
+         └─ Texture/
+            ├─ HpBar.png
+            ├─ BG_Enemy.png
+            ├─ HpBar_Boss.png
+            └─ BG_Boss.png
+```
+
+首次成功加载 BepInEx 后才会自动生成 `BepInEx/plugins`、`BepInEx/config` 和 `BepInEx/LogOutput.log`。如果这些项目都没有出现，不要只手动创建 `plugins` 文件夹，应先修复 BepInEx 安装。Linux 原生版使用维护包内的 `run_bepinex.sh`；通过 Steam Proton 运行 Windows 版时，可在启动参数中设置 `WINEDLLOVERRIDES="winhttp=n,b" %command%`。英文视频教程可参考社区制作的 [installation tutorial](https://www.youtube.com/watch?v=afsNVFw0tVM)。
 
 ## 从源码构建
 
@@ -48,7 +67,7 @@ dotnet build .\Silksong_HealthBar.sln -c Release `
 
 ## 当前版本兼容性
 
-`v2.1.0` 已按最新参考源码重新核对并针对实际游戏程序集成功编译。启动时还会检查以下 API，缺失时会记录明确错误并停止补丁，避免静默异常：
+`v2.1.1` 已按最新参考源码重新核对并针对实际游戏程序集成功编译。启动时还会检查以下 API，缺失时会记录明确错误并停止补丁，避免静默异常：
 
 - `HealthManager.TakeDamage(HitInstance)`
 - `HealthManager.SendDamageTo`
@@ -69,6 +88,9 @@ dotnet build .\Silksong_HealthBar.sln -c Release `
 | BossHealthBar | `HealthThreshold` | `105` | 最大血量大于该值时使用 BOSS 样式 |
 | BossHealthBar | `BossMaxHealth` | `3000` | 覆盖层接受的最大合理血量 |
 | CustomTexture | `Enabled` | `false` | 启用自定义填充材质 |
+| CustomTexture | `TrimTransparentMargins` | `true` | 裁掉填充图外围透明像素 |
+| CustomTexture | `EnemyBackgroundEnabled` | `false` | 使用 `BG_Enemy.png` |
+| CustomTexture | `BossBackgroundEnabled` | `false` | 使用 `BG_Boss.png` |
 
 其余尺寸、颜色、边距、字号、圆角与位置配置可在游戏内面板或配置文件中修改。
 

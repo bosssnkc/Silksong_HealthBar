@@ -129,6 +129,10 @@ namespace HealthbarPlugin
             {"custom_texture_settings_en", "=== Custom Texture Settings ==="},
             {"use_custom_textures_cn", "启用自定义血条材质"},
             {"use_custom_textures_en", "Enable Custom Health Bar Textures"},
+            {"trim_transparent_margins_cn", "自动裁剪填充贴图外围透明区域"},
+            {"trim_transparent_margins_en", "Trim Transparent Margins from Fill Textures"},
+            {"use_custom_enemy_background_cn", "启用自定义普通敌人血条背景"},
+            {"use_custom_enemy_background_en", "Enable Custom Enemy Background"},
             {"use_custom_boss_background_cn", "启用自定义BOSS血条背景"},
             {"use_custom_boss_background_en", "Enable Custom Boss Background"},
             {"custom_texture_scale_mode_cn", "材质缩放模式"},
@@ -139,8 +143,8 @@ namespace HealthbarPlugin
             {"scale_mode_aspect_en", "Keep Aspect Ratio"},
             {"reload_textures_cn", "重新加载材质"},
             {"reload_textures_en", "Reload Textures"},
-            {"texture_path_info_cn", "材质路径: DLL目录/Texture/\nHpBar.png (敌人) | HpBar_Boss.png (BOSS) | BG_Boss.png (BOSS背景)"},
-            {"texture_path_info_en", "Texture Path: DLL Directory/Texture/\nHpBar.png (Enemy) | HpBar_Boss.png (Boss) | BG_Boss.png (Boss Background)"},
+            {"texture_path_info_cn", "材质路径: DLL目录/Texture/\nHpBar.png (敌人填充) | BG_Enemy.png (敌人背景)\nHpBar_Boss.png (BOSS填充) | BG_Boss.png (BOSS背景)"},
+            {"texture_path_info_en", "Texture Path: DLL Directory/Texture/\nHpBar.png (Enemy Fill) | BG_Enemy.png (Enemy Background)\nHpBar_Boss.png (Boss Fill) | BG_Boss.png (Boss Background)"},
             
             // 性能优化
             {"performance_settings_cn", "=== 性能优化配置 ==="},
@@ -172,7 +176,7 @@ namespace HealthbarPlugin
         
         void Update()
         {
-            // 按F1键切换GUI显示
+            // 使用用户配置的热键切换 GUI 显示
             if (Input.GetKeyDown(Plugin.ConfigGUI_Hotkey.Value))
             {
                 showGUI = !showGUI;
@@ -295,10 +299,10 @@ namespace HealthbarPlugin
             
             // 血条填充物边距配置
             GUILayout.Label($"{GetText("healthbar_fill_margin_top")}: {Plugin.HealthBarFillMarginTop.Value:F1}");
-            Plugin.HealthBarFillMarginTop.Value = GUILayout.HorizontalSlider(Plugin.HealthBarFillMarginTop.Value, 0f, 10f);
+            Plugin.HealthBarFillMarginTop.Value = GUILayout.HorizontalSlider(Plugin.HealthBarFillMarginTop.Value, 0f, Plugin.EnemyFillMarginMaximum);
             
             GUILayout.Label($"{GetText("healthbar_fill_margin_bottom")}: {Plugin.HealthBarFillMarginBottom.Value:F1}");
-            Plugin.HealthBarFillMarginBottom.Value = GUILayout.HorizontalSlider(Plugin.HealthBarFillMarginBottom.Value, 0f, 10f);
+            Plugin.HealthBarFillMarginBottom.Value = GUILayout.HorizontalSlider(Plugin.HealthBarFillMarginBottom.Value, 0f, Plugin.EnemyFillMarginMaximum);
             
             // 敌人血条形状选择
             GUILayout.Label(GetText("healthbar_shape"));
@@ -366,16 +370,16 @@ namespace HealthbarPlugin
             
             // BOSS血条填充物边距配置
             GUILayout.Label($"{GetText("boss_healthbar_fill_margin_top")}: {Plugin.BossHealthBarFillMarginTop.Value:F1}");
-            Plugin.BossHealthBarFillMarginTop.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginTop.Value, 0f, 10f);
+            Plugin.BossHealthBarFillMarginTop.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginTop.Value, 0f, Plugin.BossFillMarginMaximum);
             
             GUILayout.Label($"{GetText("boss_healthbar_fill_margin_bottom")}: {Plugin.BossHealthBarFillMarginBottom.Value:F1}");
-            Plugin.BossHealthBarFillMarginBottom.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginBottom.Value, 0f, 10f);
+            Plugin.BossHealthBarFillMarginBottom.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginBottom.Value, 0f, Plugin.BossFillMarginMaximum);
             
             GUILayout.Label($"{GetText("boss_healthbar_fill_margin_left")}: {Plugin.BossHealthBarFillMarginLeft.Value:F1}");
-            Plugin.BossHealthBarFillMarginLeft.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginLeft.Value, 0f, 10f);
+            Plugin.BossHealthBarFillMarginLeft.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginLeft.Value, 0f, Plugin.BossFillMarginMaximum);
             
             GUILayout.Label($"{GetText("boss_healthbar_fill_margin_right")}: {Plugin.BossHealthBarFillMarginRight.Value:F1}");
-            Plugin.BossHealthBarFillMarginRight.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginRight.Value, 0f, 10f);
+            Plugin.BossHealthBarFillMarginRight.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarFillMarginRight.Value, 0f, Plugin.BossFillMarginMaximum);
             
             // BOSS血条形状选择
             GUILayout.Label(GetText("boss_healthbar_shape"));
@@ -419,7 +423,7 @@ namespace HealthbarPlugin
             GUILayout.Label(GetText("custom_texture_settings"), GUI.skin.box);
             
             Plugin.UseCustomTextures.Value = GUILayout.Toggle(Plugin.UseCustomTextures.Value, GetText("use_custom_textures"));
-            
+            Plugin.UseCustomEnemyBackground.Value = GUILayout.Toggle(Plugin.UseCustomEnemyBackground.Value, GetText("use_custom_enemy_background"));
             Plugin.UseCustomBossBackground.Value = GUILayout.Toggle(Plugin.UseCustomBossBackground.Value, GetText("use_custom_boss_background"));
             
             if (Plugin.UseCustomTextures.Value)
@@ -432,16 +436,18 @@ namespace HealthbarPlugin
                 if (GUILayout.Toggle(Plugin.CustomTextureScaleMode.Value == 2, GetText("scale_mode_aspect")))
                     Plugin.CustomTextureScaleMode.Value = 2;
                 GUILayout.EndHorizontal();
-                
-                // 重新加载材质按钮
+
+                Plugin.TrimCustomTextureMargins.Value = GUILayout.Toggle(Plugin.TrimCustomTextureMargins.Value, GetText("trim_transparent_margins"));
+            }
+
+            if (Plugin.UseCustomTextures.Value || Plugin.UseCustomEnemyBackground.Value || Plugin.UseCustomBossBackground.Value)
+            {
                 if (GUILayout.Button(GetText("reload_textures")))
                 {
                     CustomTextureManager.ReloadTextures();
                     RecreateAllHealthBars();
-    
                 }
-                
-                // 材质路径信息
+
                 GUILayout.Label(GetText("texture_path_info"), GUI.skin.textArea);
             }
             
@@ -553,6 +559,8 @@ namespace HealthbarPlugin
                 
                 // 自定义材质配置
                 Plugin.UseCustomTextures.Value = false;
+                Plugin.TrimCustomTextureMargins.Value = true;
+                Plugin.UseCustomEnemyBackground.Value = false;
                 Plugin.UseCustomBossBackground.Value = false;
                 Plugin.CustomTextureScaleMode.Value = 1;
                 
