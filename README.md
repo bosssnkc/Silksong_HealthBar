@@ -67,6 +67,12 @@ dotnet build .\Silksong_HealthBar.sln -c Release `
 
 输出位于 `Silksong_HealthBar/bin/Release/netstandard2.1/Silksong_HealthBar.dll`。
 
+未设置 `GameDir` 时，构建会改用公开的引用包：[Silksong.GameLibs](https://www.nuget.org/packages/Silksong.GameLibs) 提供裁剪后的游戏程序集，`BepInEx.Core` 与 `UnityEngine.Modules` 来自 BepInEx NuGet 源（见 `NuGet.config`）。CI 即使用此方式。这样生成的 DLL 只能证明代码可以编译，发布前仍需实机测试。如需针对其他游戏版本编译，可传入 `-p:SilksongGameLibsVersion=<包版本>`。
+
+```bash
+dotnet build Silksong_HealthBar.sln -c Release -p:UseGameReferencePackages=true
+```
+
 ## 当前版本兼容性
 
 `v2.1.1` 已按最新参考源码重新核对并针对实际游戏程序集成功编译。启动时还会检查以下 API，缺失时会记录明确错误并停止补丁，避免静默异常：
