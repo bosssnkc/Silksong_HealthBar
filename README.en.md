@@ -65,6 +65,12 @@ dotnet build .\Silksong_HealthBar.sln -c Release `
 
 The output is at `Silksong_HealthBar/bin/Release/netstandard2.1/Silksong_HealthBar.dll`.
 
+If `GameDir` is not set, the build falls back to public reference packages instead: stripped game assemblies from [Silksong.GameLibs](https://www.nuget.org/packages/Silksong.GameLibs), plus `BepInEx.Core` and `UnityEngine.Modules` from the BepInEx NuGet feed (see `NuGet.config`). This is what CI uses. A DLL built this way only proves the code compiles; test it in the real game before releasing. To compile against a different game version, pass `-p:SilksongGameLibsVersion=<package version>`.
+
+```bash
+dotnet build Silksong_HealthBar.sln -c Release -p:UseGameReferencePackages=true
+```
+
 ## Current version compatibility
 
 `v2.1.1` has been re-checked against the latest reference source and compiled successfully against the actual game assemblies. At startup the mod also checks for the following APIs. If any are missing, it logs a clear error and stops patching instead of failing silently:

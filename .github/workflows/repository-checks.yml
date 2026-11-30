@@ -3,6 +3,7 @@ name: Repository checks
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,7 +12,23 @@ jobs:
   hygiene:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Verify repository hygiene and version consistency
         shell: pwsh
         run: ./scripts/verify-repository.ps1
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build against reference packages
+        run: dotnet build Silksong_HealthBar.sln -c Release -p:UseGameReferencePackages=true
+      - name: Upload plugin DLL
+        uses: actions/upload-artifact@v6
+        with:
+          name: Silksong_HealthBar
+          path: Silksong_HealthBar/bin/Release/netstandard2.1/Silksong_HealthBar.dll
+          if-no-files-found: error
