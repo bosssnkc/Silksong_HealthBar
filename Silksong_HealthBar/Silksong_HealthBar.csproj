@@ -14,9 +14,23 @@
     <BepInExDir Condition="'$(BepInExDir)' == '' and '$(BEPINEX_DIR)' != ''">$(BEPINEX_DIR)</BepInExDir>
     <BepInExDir Condition="'$(BepInExDir)' == '' and Exists('$(GameDir)\BepInEx\core\BepInEx.dll')">$(GameDir)\BepInEx</BepInExDir>
     <ManagedDir Condition="'$(GameDir)' != ''">$(GameDir)\Hollow Knight Silksong_Data\Managed</ManagedDir>
+
+    <!--
+      Without a local game install (for example in CI), compile against public reference packages:
+      stripped game assemblies from Silksong.GameLibs plus BepInEx and Unity reference packages.
+      The output is only checked for compilation; test in the real game before releasing.
+    -->
+    <UseGameReferencePackages Condition="'$(UseGameReferencePackages)' == '' and '$(GameDir)' == ''">true</UseGameReferencePackages>
+    <SilksongGameLibsVersion Condition="'$(SilksongGameLibsVersion)' == ''">1.2.0-silksong1.0.30000</SilksongGameLibsVersion>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Condition="'$(UseGameReferencePackages)' == 'true'">
+    <PackageReference Include="BepInEx.Core" Version="5.4.21" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="UnityEngine.Modules" Version="6000.0.50" IncludeAssets="compile" PrivateAssets="all" />
+    <PackageReference Include="Silksong.GameLibs" Version="$(SilksongGameLibsVersion)" IncludeAssets="compile;build" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(UseGameReferencePackages)' != 'true'">
     <Reference Include="0Harmony" HintPath="$(BepInExDir)\core\0Harmony.dll" Private="false" />
     <Reference Include="BepInEx" HintPath="$(BepInExDir)\core\BepInEx.dll" Private="false" />
     <Reference Include="Assembly-CSharp" HintPath="$(ManagedDir)\Assembly-CSharp.dll" Private="false" />
@@ -30,7 +44,7 @@
     <Reference Include="UnityEngine.UIModule" HintPath="$(ManagedDir)\UnityEngine.UIModule.dll" Private="false" />
   </ItemGroup>
 
-  <Target Name="ValidateLocalReferences" BeforeTargets="ResolveReferences">
+  <Target Name="ValidateLocalReferences" BeforeTargets="ResolveReferences" Condition="'$(UseGameReferencePackages)' != 'true'">
     <Error Condition="'$(GameDir)' == ''" Text="Set GameDir or SILKSONG_GAME_DIR to the Hollow Knight Silksong installation directory." />
     <Error Condition="!Exists('$(ManagedDir)\Assembly-CSharp.dll')" Text="Assembly-CSharp.dll was not found under $(ManagedDir)." />
     <Error Condition="!Exists('$(BepInExDir)\core\BepInEx.dll')" Text="Set BepInExDir or BEPINEX_DIR to a BepInEx 5 installation directory." />
