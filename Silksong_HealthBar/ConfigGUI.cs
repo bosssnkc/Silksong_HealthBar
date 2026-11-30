@@ -412,7 +412,7 @@ namespace HealthbarPlugin
                 Plugin.HealthBarFillMarginTop.Value = 2f;
                 Plugin.HealthBarFillMarginBottom.Value = 2f;
                 Plugin.HealthBarBackgroundColor.Value = "#00000085";
-                Plugin.DamageTrailEnabled.Value = true;
+                Plugin.DamageTrailEnabled.Value = false;
                 Plugin.DamageTrailColor.Value = "#FFFFFFB4";
                 Plugin.DamageTrailDelay.Value = 0.35f;
                 Plugin.DamageTrailSpeed.Value = 0.8f;

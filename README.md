@@ -97,7 +97,7 @@ dotnet build Silksong_HealthBar.sln -c Release -p:UseGameReferencePackages=true
 | DamageText | `ComboWindow` | `0.6` | 连击合并时间窗口（秒） |
 | DamageText | `ColorByAttackType` | `true` | 按攻击类型区分颜色（`CriticalColor`、`ToolColor`、`SkillColor`） |
 | HealthBar | `HideDelay` | `1.5` | 命中后自动隐藏延迟 |
-| HealthBar | `DamageTrailEnabled` | `true` | 普通与 BOSS 血条的延迟掉血效果 |
+| HealthBar | `DamageTrailEnabled` | `false` | 普通与 BOSS 血条的延迟掉血效果（默认关闭） |
 | BossHealthBar | `HealthThreshold` | `105` | 最大血量大于该值时使用 BOSS 样式 |
 | BossHealthBar | `BossMaxHealth` | `3000` | 覆盖层接受的最大合理血量 |
 | BossHealthBar | `ReshowOnPhaseChange` | `true` | BOSS 血量恢复（如转阶段）时自动重新显示血条 |
