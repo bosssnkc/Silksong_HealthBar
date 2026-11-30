@@ -2,6 +2,8 @@
 
 [![Repository checks](https://github.com/XiaoHaiiOvO/Silksong_HealthBar/actions/workflows/repository-checks.yml/badge.svg)](https://github.com/XiaoHaiiOvO/Silksong_HealthBar/actions/workflows/repository-checks.yml)
 
+**中文** | [English](README.en.md)
+
 为《Hollow Knight: Silksong》显示普通敌人/BOSS 血条与玩家造成的伤害数字。按 `Home` 打开游戏内配置面板。
 
 English: Displays enemy and boss health bars plus damage numbers caused by the player. Press `Home` to open the in-game configuration panel.
