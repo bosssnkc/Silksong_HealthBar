@@ -1,0 +1,77 @@
+# 中文 UI text. key = value, "\n" is a line break.
+language_name = 中文
+window_title = Silksong HealthBar 配置面板
+display_settings = === 显示开关配置 ===
+damage_text_settings = === 伤害文本配置 ===
+healthbar_settings = === 血条配置 ===
+boss_settings = === BOSS血条配置 ===
+show_enemy_healthbar = 显示普通敌人血条
+show_boss_healthbar = 显示BOSS血条
+show_damage_text = 显示伤害文本
+damage_text_use_sign = 显示+/-符号
+damage_text_use_sign_label = 伤害文本使用符号:
+damage_text_duration = 伤害文本持续时间
+damage_text_fontsize = 伤害文本字体大小
+damage_text_color = 伤害文本颜色 (十六进制):
+healthbar_fill_color = 血条填充颜色 (十六进制):
+healthbar_background_color = 血条背景颜色 (十六进制):
+healthbar_width = 血条宽度
+healthbar_height = 血条高度
+show_healthbar_numbers = 显示血量数字
+healthbar_numbers_fontsize = 血量数字字体大小
+healthbar_numbers_color = 血量数字颜色 (十六进制):
+healthbar_hide_delay = 血条隐藏延迟
+healthbar_numbers_vertical_offset = 血量数字垂直偏移
+healthbar_numbers_inside_bar = 血量数字显示在血条内部
+healthbar_numbers_auto_white = 血量低于49%时自动变白
+healthbar_fill_margin_top = 血条填充物上边距
+healthbar_fill_margin_bottom = 血条填充物下边距
+boss_health_threshold = BOSS血量阈值
+boss_healthbar_fill_color = BOSS血条填充颜色 (十六进制):
+boss_healthbar_background_color = BOSS血条背景颜色 (十六进制):
+boss_healthbar_width = BOSS血条宽度
+boss_healthbar_height = BOSS血条高度
+boss_healthbar_bottom_position = BOSS血条显示在底部
+boss_healthbar_name_color = BOSS名字颜色 (十六进制):
+boss_reshow_on_phase_change = BOSS转阶段/回血时自动重新显示血条
+show_boss_healthbar_numbers = 显示BOSS血量数字
+boss_healthbar_numbers_color = BOSS血量数字颜色 (十六进制):
+boss_healthbar_fill_margin_top = BOSS血条填充物上边距
+boss_healthbar_fill_margin_bottom = BOSS血条填充物下边距
+boss_healthbar_fill_margin_left = BOSS血条填充物左边距
+boss_healthbar_fill_margin_right = BOSS血条填充物右边距
+healthbar_shape = 敌人血条形状
+boss_healthbar_shape = BOSS血条形状
+shape_rectangle = 长方形
+shape_rounded = 圆角
+corner_radius = 圆角半径
+boss_corner_radius = BOSS血条圆角半径
+custom_texture_settings = === 自定义材质配置 ===
+use_custom_textures = 启用自定义血条材质
+trim_transparent_margins = 自动裁剪填充贴图外围透明区域
+use_custom_enemy_background = 启用自定义普通敌人血条背景
+use_custom_boss_background = 启用自定义BOSS血条背景
+custom_texture_scale_mode = 材质缩放模式
+scale_mode_stretch = 拉伸适应
+scale_mode_aspect = 保持比例
+reload_textures = 重新加载材质
+texture_path_info = 材质路径: DLL目录/Texture/\nHpBar.png (敌人填充) | BG_Enemy.png (敌人背景)\nHpBar_Boss.png (BOSS填充) | BG_Boss.png (BOSS背景)
+save_config = 保存配置
+reset_defaults = 恢复默认值
+close_panel = 关闭面板
+seconds = 秒
+display_tips = 修改后点击“保存配置”立即应用；关闭的血条会被清理。
+
+# 2.2 新增
+language_label = 界面语言:
+shape_requires_texture = (原始材质仅支持长方形样式)
+damage_text_combine_combo = 合并连击伤害数字
+damage_text_combo_window = 连击合并时间窗口
+damage_text_color_by_attack = 按攻击类型区分伤害数字颜色
+damage_text_critical_color = 暴击颜色 (十六进制):
+damage_text_tool_color = 道具伤害颜色 (十六进制):
+damage_text_skill_color = 技能伤害颜色 (十六进制):
+damage_trail_enabled = 显示延迟掉血效果
+damage_trail_color = 延迟掉血颜色 (十六进制):
+damage_trail_delay = 延迟掉血等待时间
+damage_trail_speed = 延迟掉血速度

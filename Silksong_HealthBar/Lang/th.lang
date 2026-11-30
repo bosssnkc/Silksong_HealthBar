@@ -1,0 +1,76 @@
+# ข้อความภาษาไทย key = value, "\n" คือขึ้นบรรทัดใหม่
+language_name = ไทย
+window_title = แผงตั้งค่า Silksong HealthBar
+display_settings = === การแสดงผล ===
+damage_text_settings = === ตัวเลขดาเมจ ===
+healthbar_settings = === แถบเลือดศัตรู ===
+boss_settings = === แถบเลือดบอส ===
+show_enemy_healthbar = แสดงแถบเลือดศัตรูทั่วไป
+show_boss_healthbar = แสดงแถบเลือดบอส
+show_damage_text = แสดงตัวเลขดาเมจ
+damage_text_use_sign = แสดงเครื่องหมาย +/-
+damage_text_use_sign_label = เครื่องหมายหน้าตัวเลขดาเมจ:
+damage_text_duration = ระยะเวลาแสดงตัวเลขดาเมจ
+damage_text_fontsize = ขนาดตัวเลขดาเมจ
+damage_text_color = สีตัวเลขดาเมจ (เลขฐานสิบหก):
+healthbar_fill_color = สีแถบเลือด (เลขฐานสิบหก):
+healthbar_background_color = สีพื้นหลังแถบเลือด (เลขฐานสิบหก):
+healthbar_width = ความกว้างแถบเลือด
+healthbar_height = ความสูงแถบเลือด
+show_healthbar_numbers = แสดงตัวเลขเลือด
+healthbar_numbers_fontsize = ขนาดตัวเลขเลือด
+healthbar_numbers_color = สีตัวเลขเลือด (เลขฐานสิบหก):
+healthbar_hide_delay = เวลาก่อนซ่อนแถบเลือด
+healthbar_numbers_vertical_offset = ระยะเลื่อนตัวเลขเลือดแนวตั้ง
+healthbar_numbers_inside_bar = แสดงตัวเลขเลือดในแถบ
+healthbar_numbers_auto_white = ตัวเลขเป็นสีขาวเมื่อเลือดต่ำ (49%)
+healthbar_fill_margin_top = ขอบบนของแถบเลือด
+healthbar_fill_margin_bottom = ขอบล่างของแถบเลือด
+boss_health_threshold = เลือดขั้นต่ำที่นับเป็นบอส
+boss_healthbar_fill_color = สีแถบเลือดบอส (เลขฐานสิบหก):
+boss_healthbar_background_color = สีพื้นหลังแถบเลือดบอส (เลขฐานสิบหก):
+boss_healthbar_width = ความกว้างแถบเลือดบอส
+boss_healthbar_height = ความสูงแถบเลือดบอส
+boss_healthbar_bottom_position = แสดงแถบเลือดบอสที่ด้านล่างจอ
+boss_healthbar_name_color = สีชื่อบอส (เลขฐานสิบหก):
+boss_reshow_on_phase_change = แสดงแถบบอสอีกครั้งเมื่อเปลี่ยนเฟส/ฟื้นเลือด
+show_boss_healthbar_numbers = แสดงตัวเลขเลือดบอส
+boss_healthbar_numbers_color = สีตัวเลขเลือดบอส (เลขฐานสิบหก):
+boss_healthbar_fill_margin_top = ขอบบนของแถบเลือดบอส
+boss_healthbar_fill_margin_bottom = ขอบล่างของแถบเลือดบอส
+boss_healthbar_fill_margin_left = ขอบซ้ายของแถบเลือดบอส
+boss_healthbar_fill_margin_right = ขอบขวาของแถบเลือดบอส
+healthbar_shape = รูปทรงแถบเลือดศัตรู
+boss_healthbar_shape = รูปทรงแถบเลือดบอส
+shape_rectangle = สี่เหลี่ยม
+shape_rounded = มุมมน
+corner_radius = รัศมีมุมมน
+boss_corner_radius = รัศมีมุมมนแถบบอส
+custom_texture_settings = === รูปแถบเลือดที่ใส่เอง ===
+use_custom_textures = ใช้รูปแถบเลือดที่ใส่เอง
+trim_transparent_margins = ตัดขอบโปร่งใสของรูปแถบเลือด
+use_custom_enemy_background = ใช้รูปพื้นหลังแถบศัตรูที่ใส่เอง
+use_custom_boss_background = ใช้รูปพื้นหลังแถบบอสที่ใส่เอง
+custom_texture_scale_mode = วิธีย่อขยายรูป
+scale_mode_stretch = ยืดให้เต็ม
+scale_mode_aspect = รักษาสัดส่วน
+reload_textures = โหลดรูปใหม่
+texture_path_info = ที่อยู่รูป: โฟลเดอร์ DLL/Texture/\nHpBar.png (แถบศัตรู) | BG_Enemy.png (พื้นหลังศัตรู)\nHpBar_Boss.png (แถบบอส) | BG_Boss.png (พื้นหลังบอส)
+save_config = บันทึก
+reset_defaults = คืนค่าเริ่มต้น
+close_panel = ปิด
+seconds = วินาที
+display_tips = กด "บันทึก" เพื่อใช้ค่าทันที แถบที่ปิดไว้จะถูกลบออก
+
+language_label = ภาษา:
+shape_requires_texture = (รูปเริ่มต้นใช้ได้เฉพาะสี่เหลี่ยม)
+damage_text_combine_combo = รวมตัวเลขดาเมจของคอมโบ
+damage_text_combo_window = ช่วงเวลารวมคอมโบ
+damage_text_color_by_attack = แยกสีตัวเลขดาเมจตามประเภทการโจมตี
+damage_text_critical_color = สีคริติคอล (เลขฐานสิบหก):
+damage_text_tool_color = สีดาเมจจากเครื่องมือ (เลขฐานสิบหก):
+damage_text_skill_color = สีดาเมจจากสกิล (เลขฐานสิบหก):
+damage_trail_enabled = แสดงแถบเลือดที่ลดตามหลัง
+damage_trail_color = สีแถบที่ลดตามหลัง (เลขฐานสิบหก):
+damage_trail_delay = เวลารอก่อนแถบตามหลังเริ่มลด
+damage_trail_speed = ความเร็วแถบตามหลัง

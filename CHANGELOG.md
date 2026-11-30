@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Health bars now show a lighter damage trail that drains after the fill, so the size of each hit or combo is visible. Settings: `HealthBar.DamageTrailEnabled`, `DamageTrailColor`, `DamageTrailDelay`, `DamageTrailSpeed`.
+- Rapid hits on the same target are added into one damage number that pops on every hit. Settings: `DamageText.CombineCombo`, `ComboWindow`.
+- Damage numbers are colored by attack type: critical hits (larger, gold), tools (blue) and skills (purple). Settings: `DamageText.ColorByAttackType`, `CriticalColor`, `ToolColor`, `SkillColor`.
+- Config panel text moved into language files (`Lang/*.lang`, embedded in the DLL). Added Thai; extra languages can be dropped into `Lang/` next to the DLL. The chosen language is saved as `Display.Language`.
+- 血条新增延迟掉血效果；同一目标的连击伤害合并为一个数字；伤害数字按攻击类型（暴击、道具、技能）区分颜色；配置面板文本移至语言文件并新增泰文，可在 DLL 同目录的 `Lang/` 中添加更多语言。
 - Boss health bars now reappear on their own when a boss's health is restored (for example, refilled for a new phase after dropping to 0), instead of staying hidden until the player hits it again. After a refill from 0, the bar's maximum is reset to the new health pool. Controlled by `BossHealthBar.ReshowOnPhaseChange` (default `true`).
 - BOSS 血量恢复（例如降到 0 后为新阶段回满）时会自动重新显示血条，无需再次攻击；从 0 回满时以新的血量作为最大值。可通过 `BossHealthBar.ReshowOnPhaseChange`（默认 `true`）关闭。
 

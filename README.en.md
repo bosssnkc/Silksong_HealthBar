@@ -90,7 +90,12 @@ After a game update, rebuild first, then run the in-game regression checklist in
 | Display | `ShowBossHealthBar` | `true` | Boss health bars |
 | Display | `ShowDamageText` | `true` | Damage numbers |
 | Display | `ConfigGUI_Hotkey` | `Home` | In-game settings hotkey |
+| Display | `Language` | `zh` | Config panel language (a `Lang` file name such as `zh`, `en`, `th`) |
+| DamageText | `CombineCombo` | `true` | Add rapid hits on the same target into one number |
+| DamageText | `ComboWindow` | `0.6` | Seconds between hits that still count as one combo |
+| DamageText | `ColorByAttackType` | `true` | Color numbers by attack type (`CriticalColor`, `ToolColor`, `SkillColor`) |
 | HealthBar | `HideDelay` | `1.5` | Delay before the bar hides after a hit |
+| HealthBar | `DamageTrailEnabled` | `true` | Lighter trail that drains after the fill on enemy and boss bars |
 | BossHealthBar | `HealthThreshold` | `105` | Use the boss style when max health is above this value |
 | BossHealthBar | `BossMaxHealth` | `3000` | Highest plausible max health the overlay accepts |
 | BossHealthBar | `ReshowOnPhaseChange` | `true` | Show the boss bar again when its health is restored, e.g. on a phase change |
@@ -100,6 +105,10 @@ After a game update, rebuild first, then run the in-game regression checklist in
 | CustomTexture | `BossBackgroundEnabled` | `false` | Use `BG_Boss.png` |
 
 All other size, color, margin, font size, corner radius and position settings can be changed in the in-game panel or in the configuration file.
+
+## Config panel languages
+
+The panel ships with Chinese (`zh`), English (`en`) and Thai (`th`). To add or fix a language, create `Lang/<code>.lang` next to the DLL, for example `BepInEx/plugins/HealthBar/Lang/ja.lang`, with one `key = value` per line (UTF-8, `#` starts a comment, `\n` is a line break). Copy the keys from [`Silksong_HealthBar/Lang/en.lang`](Silksong_HealthBar/Lang/en.lang). A file named like a built-in language overrides only the keys it contains, and any missing key falls back to English. The new language appears as a button at the top of the panel.
 
 ## Development and security
 

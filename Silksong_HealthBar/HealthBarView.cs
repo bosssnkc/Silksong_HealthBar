@@ -8,12 +8,12 @@ namespace HealthbarPlugin
 {
     internal static class HealthBarCoordinator
     {
-        internal static void OnHeroHealthChanged(HealthManager target, int beforeHealth, int afterHealth)
+        internal static void OnHeroHealthChanged(HealthManager target, int beforeHealth, int afterHealth, DamageKind kind = DamageKind.Normal)
         {
             int damage = beforeHealth - afterHealth;
             if (damage > 0 && Plugin.ShowDamageText.Value && DamageTextManager.Instance != null)
             {
-                DamageTextManager.Instance.ShowDamageText(target.transform.position, damage);
+                DamageTextManager.Instance.ShowDamageText(target, target.transform.position, damage, kind);
             }
 
             int observedMaximum = Mathf.Max(beforeHealth, afterHealth);
@@ -60,7 +60,7 @@ namespace HealthbarPlugin
             view.Initialize(target, observedMaximum);
             if (damage > 0)
             {
-                view.OnDamageTaken();
+                view.OnDamageTaken(beforeHealth);
             }
             else
             {
@@ -166,6 +166,10 @@ namespace HealthbarPlugin
         private Image fillImage;
         private Text healthText;
         private Text nameText;
+        private Image trailImage;
+        private float trailRatio = -1f;
+        private float lastFillRatio = 1f;
+        private float trailHoldUntil;
 
         public HealthManager Manager => healthManager;
         public int MaxHealth => maximumHealth;
@@ -199,7 +203,7 @@ namespace HealthbarPlugin
             RefreshValues();
         }
 
-        public void OnDamageTaken()
+        public void OnDamageTaken(int healthBeforeHit = -1)
         {
             EnsureInitialized();
             if (healthManager == null || healthManager.hp <= 0)
@@ -212,6 +216,18 @@ namespace HealthbarPlugin
             SetVisible(true);
             hideAt = Time.unscaledTime + Plugin.HealthBarHideDelay.Value;
             RefreshValues();
+
+            // When the bar was hidden, start the trail from the health the target had before this hit.
+            if (trailImage != null && healthBeforeHit > 0 && maximumHealth > 0)
+            {
+                float before = Mathf.Clamp01((float)healthBeforeHit / maximumHealth);
+                if (before > trailRatio)
+                {
+                    trailRatio = before;
+                    trailImage.fillAmount = before;
+                    trailHoldUntil = Time.unscaledTime + Plugin.DamageTrailDelay.Value;
+                }
+            }
         }
 
         public void RecreateHealthBar()
@@ -238,6 +254,7 @@ namespace HealthbarPlugin
 
             float ratio = maximumHealth > 0 ? Mathf.Clamp01((float)current / maximumHealth) : 0f;
             fillImage.fillAmount = ratio;
+            UpdateTrailTarget(ratio);
             if (healthText != null)
             {
                 healthText.text = $"{Mathf.Max(0, current)}/{maximumHealth}";
@@ -304,10 +321,44 @@ namespace HealthbarPlugin
                 }
             }
 
-            if (IsDisplayed && Time.unscaledTime >= hideAt)
+            AnimateTrail();
+            if (IsDisplayed && Time.unscaledTime >= hideAt && !IsTrailAnimating)
             {
                 SetVisible(false);
             }
+        }
+
+        private bool IsTrailAnimating => trailImage != null && trailRatio > lastFillRatio;
+
+        private void UpdateTrailTarget(float ratio)
+        {
+            if (trailImage != null)
+            {
+                if (trailRatio < 0f || !IsDisplayed || ratio >= trailRatio)
+                {
+                    trailRatio = ratio;
+                }
+                else if (ratio < lastFillRatio)
+                {
+                    // Every new drop restarts the wait, so a combo drains in one smooth sweep afterwards.
+                    trailHoldUntil = Time.unscaledTime + Plugin.DamageTrailDelay.Value;
+                }
+
+                trailImage.fillAmount = trailRatio;
+            }
+
+            lastFillRatio = ratio;
+        }
+
+        private void AnimateTrail()
+        {
+            if (!IsTrailAnimating || !IsDisplayed || Time.unscaledTime < trailHoldUntil)
+            {
+                return;
+            }
+
+            trailRatio = Mathf.MoveTowards(trailRatio, lastFillRatio, Plugin.DamageTrailSpeed.Value * Time.unscaledDeltaTime);
+            trailImage.fillAmount = trailRatio;
         }
 
         // Some bosses drop to 0 HP (which hides the bar) and are then refilled for the next phase,
@@ -454,26 +505,43 @@ namespace HealthbarPlugin
             backgroundImage.raycastTarget = false;
             backgroundImage.preserveAspect = backgroundSprite != null && Plugin.CustomTextureScaleMode.Value == 2;
 
-            GameObject fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
-            RectTransform fillRect = fill.GetComponent<RectTransform>();
-            fillRect.SetParent(backgroundRect, false);
+            Sprite customFill = boss ? CustomTextureManager.GetBossHealthBarTexture() : CustomTextureManager.GetEnemyHealthBarTexture();
+            Sprite fillSprite = customFill != null ? customFill : rounded ?? TextureResources.SolidSprite;
+            bool preserveAspect = customFill != null && Plugin.CustomTextureScaleMode.Value == 2;
+
+            // The trail sits behind the fill, so only the part the fill has already lost shows.
+            if (Plugin.DamageTrailEnabled.Value)
+            {
+                trailImage = CreateFillLayer("Trail", backgroundRect, boss, fillSprite, preserveAspect,
+                    ParseColor(Plugin.DamageTrailColor.Value, new Color(1f, 1f, 1f, 0.7f)));
+            }
+
+            Color fillColor = customFill != null ? Color.white : ParseColor(boss ? Plugin.BossHealthBarFillColor.Value : Plugin.HealthBarFillColor.Value, Color.white);
+            fillImage = CreateFillLayer("Fill", backgroundRect, boss, fillSprite, preserveAspect, fillColor);
+        }
+
+        private static Image CreateFillLayer(string name, RectTransform parent, bool boss, Sprite sprite, bool preserveAspect, Color color)
+        {
+            GameObject layer = new GameObject(name, typeof(RectTransform), typeof(Image));
+            RectTransform rect = layer.GetComponent<RectTransform>();
+            rect.SetParent(parent, false);
 
             float top = boss ? Plugin.BossHealthBarFillMarginTop.Value : Plugin.HealthBarFillMarginTop.Value;
             float bottom = boss ? Plugin.BossHealthBarFillMarginBottom.Value : Plugin.HealthBarFillMarginBottom.Value;
             float left = boss ? Plugin.BossHealthBarFillMarginLeft.Value : 0f;
             float right = boss ? Plugin.BossHealthBarFillMarginRight.Value : 0f;
-            Stretch(fillRect, left, right, top, bottom);
+            Stretch(rect, left, right, top, bottom);
 
-            fillImage = fill.GetComponent<Image>();
-            Sprite customFill = boss ? CustomTextureManager.GetBossHealthBarTexture() : CustomTextureManager.GetEnemyHealthBarTexture();
-            fillImage.sprite = customFill != null ? customFill : rounded ?? TextureResources.SolidSprite;
-            fillImage.type = Image.Type.Filled;
-            fillImage.fillMethod = Image.FillMethod.Horizontal;
-            fillImage.fillOrigin = (int)Image.OriginHorizontal.Left;
-            fillImage.fillAmount = 1f;
-            fillImage.color = customFill != null ? Color.white : ParseColor(boss ? Plugin.BossHealthBarFillColor.Value : Plugin.HealthBarFillColor.Value, Color.white);
-            fillImage.raycastTarget = false;
-            fillImage.preserveAspect = customFill != null && Plugin.CustomTextureScaleMode.Value == 2;
+            Image image = layer.GetComponent<Image>();
+            image.sprite = sprite;
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Horizontal;
+            image.fillOrigin = (int)Image.OriginHorizontal.Left;
+            image.fillAmount = 1f;
+            image.color = color;
+            image.raycastTarget = false;
+            image.preserveAspect = preserveAspect;
+            return image;
         }
 
         private void CreateHealthText(bool boss)
@@ -578,6 +646,11 @@ namespace HealthbarPlugin
 
             bool changed = uiRoot.activeSelf != visible;
             uiRoot.SetActive(visible);
+            if (!visible && trailImage != null)
+            {
+                trailRatio = lastFillRatio;
+                trailImage.fillAmount = trailRatio;
+            }
             if (changed && IsBossStyle)
             {
                 BossHealthBarManager.RefreshLayout();
@@ -597,6 +670,8 @@ namespace HealthbarPlugin
             fillImage = null;
             healthText = null;
             nameText = null;
+            trailImage = null;
+            trailRatio = -1f;
         }
 
         private static void Stretch(RectTransform rect, float left, float right, float top, float bottom)
