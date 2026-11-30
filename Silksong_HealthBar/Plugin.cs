@@ -64,6 +64,7 @@ namespace HealthbarPlugin
         public static ConfigEntry<float> BossHealthBarFillMarginBottom;
         public static ConfigEntry<float> BossHealthBarFillMarginLeft;
         public static ConfigEntry<float> BossHealthBarFillMarginRight;
+        public static ConfigEntry<bool> BossReshowOnPhaseChange;
 
         public static ConfigEntry<int> HealthBarShape;
         public static ConfigEntry<int> BossHealthBarShape;
@@ -180,6 +181,7 @@ namespace HealthbarPlugin
             BossHealthBarFillMarginBottom = BindRange("BossHealthBar", "FillMarginBottom", 2f, 0f, BossFillMarginMaximum, "BOSS 填充下边距 / Boss fill bottom margin");
             BossHealthBarFillMarginLeft = BindRange("BossHealthBar", "FillMarginLeft", 2f, 0f, BossFillMarginMaximum, "BOSS 填充左边距 / Boss fill left margin");
             BossHealthBarFillMarginRight = BindRange("BossHealthBar", "FillMarginRight", 2f, 0f, BossFillMarginMaximum, "BOSS 填充右边距 / Boss fill right margin");
+            BossReshowOnPhaseChange = Config.Bind("BossHealthBar", "ReshowOnPhaseChange", true, "BOSS 血量恢复（如转阶段）时自动重新显示血条 / Show the boss bar again when its health is restored, e.g. on a phase change");
             BossHealthBarShape = BindRange("BossHealthBar", "Shape", 1, 1, 2, "形状：1=矩形，2=圆角 / 1=rectangle, 2=rounded");
             BossHealthBarCornerRadius = BindRange("BossHealthBar", "CornerRadius", 30, 0, 128, "BOSS 血条圆角半径 / Boss bar corner radius");
 

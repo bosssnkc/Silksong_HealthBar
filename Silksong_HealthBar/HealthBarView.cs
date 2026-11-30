@@ -292,14 +292,51 @@ namespace HealthbarPlugin
             int current = healthManager.hp;
             if (current != lastHealth)
             {
+                int previous = lastHealth;
                 lastHealth = current;
-                RefreshValues();
+                if (ShouldReshowOnHealthRestored(previous, current))
+                {
+                    ReshowAfterHealthRestored(previous, current);
+                }
+                else
+                {
+                    RefreshValues();
+                }
             }
 
             if (IsDisplayed && Time.unscaledTime >= hideAt)
             {
                 SetVisible(false);
             }
+        }
+
+        // Some bosses drop to 0 HP (which hides the bar) and are then refilled for the next phase,
+        // or heal between phases. Without a new hit from the player the bar would stay hidden.
+        private bool ShouldReshowOnHealthRestored(int previous, int current)
+        {
+            return IsBossStyle
+                && activated
+                && Plugin.BossReshowOnPhaseChange.Value
+                && IsStyleEnabled()
+                && current > previous
+                && current > 0
+                && current <= Plugin.BossMaxHealth.Value
+                && healthManager.isActiveAndEnabled
+                && healthManager.gameObject.activeInHierarchy;
+        }
+
+        private void ReshowAfterHealthRestored(int previous, int current)
+        {
+            if (previous <= 0)
+            {
+                // A refill from zero starts a new phase; measure the bar against the new pool.
+                maximumHealth = current;
+            }
+
+            EnsureUi();
+            RefreshValues();
+            SetVisible(true);
+            hideAt = Time.unscaledTime + Plugin.HealthBarHideDelay.Value;
         }
 
         private void LateUpdate()

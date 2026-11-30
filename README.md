@@ -89,6 +89,7 @@ dotnet build .\Silksong_HealthBar.sln -c Release `
 | HealthBar | `HideDelay` | `1.5` | 命中后自动隐藏延迟 |
 | BossHealthBar | `HealthThreshold` | `105` | 最大血量大于该值时使用 BOSS 样式 |
 | BossHealthBar | `BossMaxHealth` | `3000` | 覆盖层接受的最大合理血量 |
+| BossHealthBar | `ReshowOnPhaseChange` | `true` | BOSS 血量恢复（如转阶段）时自动重新显示血条 |
 | CustomTexture | `Enabled` | `false` | 启用自定义填充材质 |
 | CustomTexture | `TrimTransparentMargins` | `true` | 裁掉填充图外围透明像素 |
 | CustomTexture | `EnemyBackgroundEnabled` | `false` | 使用 `BG_Enemy.png` |
