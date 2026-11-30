@@ -92,6 +92,8 @@ namespace HealthbarPlugin
             {"boss_healthbar_bottom_position_en", "Show Boss Health Bar at Bottom"},
             {"boss_healthbar_name_color_cn", "BOSS名字颜色 (十六进制):"},
             {"boss_healthbar_name_color_en", "Boss Name Color (Hex):"},
+            {"boss_reshow_on_phase_change_cn", "BOSS转阶段/回血时自动重新显示血条"},
+            {"boss_reshow_on_phase_change_en", "Show Boss Bar Again on Phase Change / Heal"},
             {"show_boss_healthbar_numbers_cn", "显示BOSS血量数字"},
             {"show_boss_healthbar_numbers_en", "Show Boss Health Numbers"},
             {"boss_healthbar_numbers_color_cn", "BOSS血量数字颜色 (十六进制):"},
@@ -359,6 +361,7 @@ namespace HealthbarPlugin
             Plugin.BossHealthBarHeight.Value = GUILayout.HorizontalSlider(Plugin.BossHealthBarHeight.Value, 10f, 50f);
             
             Plugin.BossHealthBarBottomPosition.Value = GUILayout.Toggle(Plugin.BossHealthBarBottomPosition.Value, GetText("boss_healthbar_bottom_position"));
+            Plugin.BossReshowOnPhaseChange.Value = GUILayout.Toggle(Plugin.BossReshowOnPhaseChange.Value, GetText("boss_reshow_on_phase_change"));
             
             GUILayout.Label(GetText("boss_healthbar_name_color"));
             Plugin.BossHealthBarNameColor.Value = GUILayout.TextField(Plugin.BossHealthBarNameColor.Value);
@@ -548,7 +551,8 @@ namespace HealthbarPlugin
                 Plugin.BossHealthBarFillMarginBottom.Value = 2f;
                 Plugin.BossHealthBarFillMarginLeft.Value = 2f;
                 Plugin.BossHealthBarFillMarginRight.Value = 2f;
-                
+                Plugin.BossReshowOnPhaseChange.Value = true;
+
                 // 血条形状配置
                 Plugin.HealthBarShape.Value = 1;
                 Plugin.BossHealthBarShape.Value = 1;
