@@ -95,7 +95,7 @@ After a game update, rebuild first, then run the in-game regression checklist in
 | DamageText | `ComboWindow` | `0.6` | Seconds between hits that still count as one combo |
 | DamageText | `ColorByAttackType` | `true` | Color numbers by attack type (`CriticalColor`, `ToolColor`, `SkillColor`) |
 | HealthBar | `HideDelay` | `1.5` | Delay before the bar hides after a hit |
-| HealthBar | `DamageTrailEnabled` | `true` | Lighter trail that drains after the fill on enemy and boss bars |
+| HealthBar | `DamageTrailEnabled` | `false` | Lighter trail that drains after the fill on enemy and boss bars (off by default) |
 | BossHealthBar | `HealthThreshold` | `105` | Use the boss style when max health is above this value |
 | BossHealthBar | `BossMaxHealth` | `3000` | Highest plausible max health the overlay accepts |
 | BossHealthBar | `ReshowOnPhaseChange` | `true` | Show the boss bar again when its health is restored, e.g. on a phase change |

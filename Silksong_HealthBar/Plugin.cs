@@ -184,7 +184,7 @@ namespace HealthbarPlugin
             HealthBarNumbersAutoWhiteOnLowHealth = Config.Bind("HealthBar", "NumbersAutoWhiteOnLowHealth", true, "低血量时使用白字 / Use white text at low health");
             HealthBarFillMarginTop = BindRange("HealthBar", "FillMarginTop", 2f, 0f, EnemyFillMarginMaximum, "填充上边距 / Fill top margin");
             HealthBarFillMarginBottom = BindRange("HealthBar", "FillMarginBottom", 2f, 0f, EnemyFillMarginMaximum, "填充下边距 / Fill bottom margin");
-            DamageTrailEnabled = Config.Bind("HealthBar", "DamageTrailEnabled", true, "延迟掉血效果（普通与 BOSS 血条）/ Delayed damage trail on enemy and boss bars");
+            DamageTrailEnabled = Config.Bind("HealthBar", "DamageTrailEnabled", false, "延迟掉血效果（普通与 BOSS 血条）/ Delayed damage trail on enemy and boss bars");
             DamageTrailColor = Config.Bind("HealthBar", "DamageTrailColor", "#FFFFFFB4", "延迟掉血颜色 / Damage trail color");
             DamageTrailDelay = BindRange("HealthBar", "DamageTrailDelay", 0.35f, 0f, 2f, "延迟掉血等待时间（秒）/ Seconds before the trail starts to drop");
             DamageTrailSpeed = BindRange("HealthBar", "DamageTrailSpeed", 0.8f, 0.1f, 5f, "延迟掉血速度（每秒血条比例）/ Trail drop speed in bar widths per second");
