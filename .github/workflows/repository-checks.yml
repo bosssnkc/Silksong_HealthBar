@@ -27,7 +27,7 @@ jobs:
       - name: Build against reference packages
         run: dotnet build Silksong_HealthBar.sln -c Release -p:UseGameReferencePackages=true
       - name: Upload plugin DLL
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with:
           name: Silksong_HealthBar
           path: Silksong_HealthBar/bin/Release/netstandard2.1/Silksong_HealthBar.dll
