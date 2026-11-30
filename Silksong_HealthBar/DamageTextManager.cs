@@ -8,6 +8,10 @@ namespace HealthbarPlugin
     {
         private const int MaximumActiveTexts = 32;
         private const float RiseDistance = 1.4f;
+        private const float BaseScale = 0.01f;
+        private const float PunchScale = 0.3f;
+        private const float PunchDuration = 0.15f;
+        private const float CriticalFontScale = 1.3f;
 
         private sealed class Slot
         {
@@ -17,6 +21,11 @@ namespace HealthbarPlugin
             internal float StartedAt;
             internal float Duration;
             internal bool Active;
+            internal int TargetId;
+            internal DamageKind Kind;
+            internal int Total;
+            internal float LastHitAt;
+            internal Color BaseColor;
         }
 
         private readonly List<Slot> slots = new List<Slot>(MaximumActiveTexts);
@@ -38,21 +47,80 @@ namespace HealthbarPlugin
 
         public void ShowDamageText(Vector3 worldPosition, int damage)
         {
+            ShowDamageText(null, worldPosition, damage, DamageKind.Normal);
+        }
+
+        public void ShowDamageText(HealthManager target, Vector3 worldPosition, int damage, DamageKind kind)
+        {
             if (damage <= 0 || !Plugin.ShowDamageText.Value)
             {
                 return;
             }
 
-            Slot slot = AcquireSlot();
+            float now = Time.unscaledTime;
+            int targetId = target != null ? target.GetInstanceID() : 0;
+            Slot slot = Plugin.DamageTextCombineCombo.Value && targetId != 0 ? FindComboSlot(targetId, kind, now) : null;
+            if (slot != null)
+            {
+                slot.Total += damage;
+            }
+            else
+            {
+                slot = AcquireSlot();
+                slot.TargetId = targetId;
+                slot.Kind = kind;
+                slot.Total = damage;
+                slot.BaseColor = ColorFor(kind);
+                int fontSize = Plugin.DamageTextFontSize.Value;
+                slot.Label.fontSize = kind == DamageKind.Critical ? Mathf.RoundToInt(fontSize * CriticalFontScale) : fontSize;
+            }
+
             slot.StartPosition = worldPosition + Vector3.up;
-            slot.StartedAt = Time.unscaledTime;
+            slot.StartedAt = now;
+            slot.LastHitAt = now;
             slot.Duration = Plugin.DamageTextDuration.Value;
             slot.Active = true;
-            slot.Label.text = Plugin.DamageTextUseSign.Value ? "-" + damage : damage.ToString();
-            slot.Label.fontSize = Plugin.DamageTextFontSize.Value;
-            slot.Label.color = HealthBarView.ParseColor(Plugin.DamageTextColor.Value, new Color(0.86f, 0.08f, 0.24f, 1f));
+            slot.Label.text = Plugin.DamageTextUseSign.Value ? "-" + slot.Total : slot.Total.ToString();
+            slot.Label.color = slot.BaseColor;
             slot.Root.transform.position = slot.StartPosition;
+            slot.Root.transform.localScale = Vector3.one * (BaseScale * (1f + PunchScale));
             slot.Root.SetActive(true);
+        }
+
+        private Slot FindComboSlot(int targetId, DamageKind kind, float now)
+        {
+            float window = Plugin.DamageTextComboWindow.Value;
+            foreach (Slot slot in slots)
+            {
+                if (slot.Active && slot.TargetId == targetId && slot.Kind == kind && now - slot.LastHitAt <= window)
+                {
+                    return slot;
+                }
+            }
+
+            return null;
+        }
+
+        private static Color ColorFor(DamageKind kind)
+        {
+            Color fallback = new Color(0.86f, 0.08f, 0.24f, 1f);
+            Color normal = HealthBarView.ParseColor(Plugin.DamageTextColor.Value, fallback);
+            if (!Plugin.DamageTextColorByAttackType.Value)
+            {
+                return normal;
+            }
+
+            switch (kind)
+            {
+                case DamageKind.Critical:
+                    return HealthBarView.ParseColor(Plugin.DamageTextCriticalColor.Value, normal);
+                case DamageKind.Tool:
+                    return HealthBarView.ParseColor(Plugin.DamageTextToolColor.Value, normal);
+                case DamageKind.Skill:
+                    return HealthBarView.ParseColor(Plugin.DamageTextSkillColor.Value, normal);
+                default:
+                    return normal;
+            }
         }
 
         public void ClearAllDamageTexts()
@@ -79,8 +147,10 @@ namespace HealthbarPlugin
 
                 float progress = Mathf.Clamp01((now - slot.StartedAt) / Mathf.Max(0.01f, slot.Duration));
                 slot.Root.transform.position = slot.StartPosition + Vector3.up * (RiseDistance * progress);
-                Color color = slot.Label.color;
-                color.a = 1f - progress;
+                float punch = 1f - Mathf.Clamp01((now - slot.LastHitAt) / PunchDuration);
+                slot.Root.transform.localScale = Vector3.one * (BaseScale * (1f + PunchScale * punch));
+                Color color = slot.BaseColor;
+                color.a *= 1f - progress;
                 slot.Label.color = color;
 
                 if (progress >= 1f)
@@ -134,7 +204,7 @@ namespace HealthbarPlugin
         {
             GameObject root = new GameObject("DamageText." + index, typeof(RectTransform), typeof(Canvas));
             root.transform.SetParent(transform, false);
-            root.transform.localScale = Vector3.one * 0.01f;
+            root.transform.localScale = Vector3.one * BaseScale;
 
             Canvas canvas = root.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;

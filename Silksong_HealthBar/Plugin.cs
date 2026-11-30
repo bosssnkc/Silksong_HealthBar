@@ -30,11 +30,18 @@ namespace HealthbarPlugin
         public static ConfigEntry<bool> ShowBossHealthBar;
         public static ConfigEntry<bool> ShowDamageText;
         public static ConfigEntry<KeyCode> ConfigGUI_Hotkey;
+        public static ConfigEntry<string> Language;
 
         public static ConfigEntry<float> DamageTextDuration;
         public static ConfigEntry<int> DamageTextFontSize;
         public static ConfigEntry<string> DamageTextColor;
         public static ConfigEntry<bool> DamageTextUseSign;
+        public static ConfigEntry<bool> DamageTextCombineCombo;
+        public static ConfigEntry<float> DamageTextComboWindow;
+        public static ConfigEntry<bool> DamageTextColorByAttackType;
+        public static ConfigEntry<string> DamageTextCriticalColor;
+        public static ConfigEntry<string> DamageTextToolColor;
+        public static ConfigEntry<string> DamageTextSkillColor;
 
         public static ConfigEntry<string> HealthBarFillColor;
         public static ConfigEntry<string> HealthBarBackgroundColor;
@@ -49,6 +56,10 @@ namespace HealthbarPlugin
         public static ConfigEntry<bool> HealthBarNumbersAutoWhiteOnLowHealth;
         public static ConfigEntry<float> HealthBarFillMarginTop;
         public static ConfigEntry<float> HealthBarFillMarginBottom;
+        public static ConfigEntry<bool> DamageTrailEnabled;
+        public static ConfigEntry<string> DamageTrailColor;
+        public static ConfigEntry<float> DamageTrailDelay;
+        public static ConfigEntry<float> DamageTrailSpeed;
 
         public static ConfigEntry<int> BossHealthThreshold;
         public static ConfigEntry<string> BossHealthBarFillColor;
@@ -87,10 +98,12 @@ namespace HealthbarPlugin
             Config.SaveOnConfigSet = false;
             BindConfiguration();
             Config.Save();
+            Localization.Load();
 
             try
             {
                 ValidateGameApi();
+                HitClassifier.Initialize();
                 harmony = new Harmony(PluginGuid);
                 harmony.PatchAll(typeof(Plugin).Assembly);
             }
@@ -145,11 +158,18 @@ namespace HealthbarPlugin
             ShowBossHealthBar = Config.Bind("Display", "ShowBossHealthBar", true, "是否显示 BOSS 血条 / Show boss health bars");
             ShowDamageText = Config.Bind("Display", "ShowDamageText", true, "是否显示伤害数字 / Show damage numbers");
             ConfigGUI_Hotkey = Config.Bind("Display", "ConfigGUI_Hotkey", KeyCode.Home, "配置面板热键 / Configuration panel hotkey");
+            Language = Config.Bind("Display", "Language", "zh", "配置面板语言（Lang 文件名，如 zh、en、th）/ Config panel language (Lang file name, e.g. zh, en, th)");
 
             DamageTextDuration = BindRange("DamageText", "Duration", 2f, 0.1f, 10f, "伤害数字持续时间 / Damage number duration");
             DamageTextFontSize = BindRange("DamageText", "FontSize", 55, 10, 160, "伤害数字字号 / Damage number font size");
             DamageTextColor = Config.Bind("DamageText", "DamageColor", "#DC143CFF", "伤害数字颜色 / Damage number color");
             DamageTextUseSign = Config.Bind("DamageText", "UseSign", true, "伤害数字是否显示符号 / Prefix damage numbers with a sign");
+            DamageTextCombineCombo = Config.Bind("DamageText", "CombineCombo", true, "合并同一目标的连击伤害 / Add rapid hits on the same target into one number");
+            DamageTextComboWindow = BindRange("DamageText", "ComboWindow", 0.6f, 0.1f, 3f, "连击合并时间窗口（秒）/ Seconds between hits that still count as one combo");
+            DamageTextColorByAttackType = Config.Bind("DamageText", "ColorByAttackType", true, "按攻击类型区分颜色 / Color damage numbers by attack type");
+            DamageTextCriticalColor = Config.Bind("DamageText", "CriticalColor", "#FFD700FF", "暴击伤害颜色 / Critical hit color");
+            DamageTextToolColor = Config.Bind("DamageText", "ToolColor", "#4FC3F7FF", "道具伤害颜色 / Tool damage color");
+            DamageTextSkillColor = Config.Bind("DamageText", "SkillColor", "#B388FFFF", "技能伤害颜色 / Skill damage color");
 
             HealthBarFillColor = Config.Bind("HealthBar", "FillColor", "#BEB8B8FF", "普通血条填充颜色 / Enemy bar fill color");
             HealthBarBackgroundColor = Config.Bind("HealthBar", "BackgroundColor", "#00000085", "普通血条背景颜色 / Enemy bar background color");
@@ -164,6 +184,10 @@ namespace HealthbarPlugin
             HealthBarNumbersAutoWhiteOnLowHealth = Config.Bind("HealthBar", "NumbersAutoWhiteOnLowHealth", true, "低血量时使用白字 / Use white text at low health");
             HealthBarFillMarginTop = BindRange("HealthBar", "FillMarginTop", 2f, 0f, EnemyFillMarginMaximum, "填充上边距 / Fill top margin");
             HealthBarFillMarginBottom = BindRange("HealthBar", "FillMarginBottom", 2f, 0f, EnemyFillMarginMaximum, "填充下边距 / Fill bottom margin");
+            DamageTrailEnabled = Config.Bind("HealthBar", "DamageTrailEnabled", true, "延迟掉血效果（普通与 BOSS 血条）/ Delayed damage trail on enemy and boss bars");
+            DamageTrailColor = Config.Bind("HealthBar", "DamageTrailColor", "#FFFFFFB4", "延迟掉血颜色 / Damage trail color");
+            DamageTrailDelay = BindRange("HealthBar", "DamageTrailDelay", 0.35f, 0f, 2f, "延迟掉血等待时间（秒）/ Seconds before the trail starts to drop");
+            DamageTrailSpeed = BindRange("HealthBar", "DamageTrailSpeed", 0.8f, 0.1f, 5f, "延迟掉血速度（每秒血条比例）/ Trail drop speed in bar widths per second");
             HealthBarShape = BindRange("HealthBar", "Shape", 1, 1, 2, "形状：1=矩形，2=圆角 / 1=rectangle, 2=rounded");
             HealthBarCornerRadius = BindRange("HealthBar", "CornerRadius", 30, 0, 128, "普通血条圆角半径 / Enemy bar corner radius");
 
@@ -210,6 +234,7 @@ namespace HealthbarPlugin
         {
             internal HealthManager Target;
             internal int BeforeHealth;
+            internal DamageKind Kind;
         }
 
         private static MethodBase TargetMethod()
@@ -239,7 +264,8 @@ namespace HealthbarPlugin
             __state = new DamageSnapshot
             {
                 Target = target,
-                BeforeHealth = target.hp
+                BeforeHealth = target.hp,
+                Kind = HitClassifier.Classify(hitInstance)
             };
         }
 
@@ -256,7 +282,7 @@ namespace HealthbarPlugin
                 return;
             }
 
-            HealthBarCoordinator.OnHeroHealthChanged(__state.Target, __state.BeforeHealth, afterHealth);
+            HealthBarCoordinator.OnHeroHealthChanged(__state.Target, __state.BeforeHealth, afterHealth, __state.Kind);
         }
     }
 }

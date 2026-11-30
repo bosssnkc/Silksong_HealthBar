@@ -1,0 +1,77 @@
+# English UI text. key = value, "\n" is a line break.
+language_name = English
+window_title = Silksong HealthBar Config Panel
+display_settings = === Display Settings ===
+damage_text_settings = === Damage Text Settings ===
+healthbar_settings = === Health Bar Settings ===
+boss_settings = === Boss Health Bar Settings ===
+show_enemy_healthbar = Show Normal Enemy Health Bars
+show_boss_healthbar = Show Boss Health Bars
+show_damage_text = Show Damage Text
+damage_text_use_sign = Show +/- Signs
+damage_text_use_sign_label = Damage Text Use Signs:
+damage_text_duration = Damage Text Duration
+damage_text_fontsize = Damage Text Font Size
+damage_text_color = Damage Text Color (Hex):
+healthbar_fill_color = Health Bar Fill Color (Hex):
+healthbar_background_color = Health Bar Background Color (Hex):
+healthbar_width = Health Bar Width
+healthbar_height = Health Bar Height
+show_healthbar_numbers = Show Health Numbers
+healthbar_numbers_fontsize = Health Numbers Font Size
+healthbar_numbers_color = Health Numbers Color (Hex):
+healthbar_hide_delay = Health Bar Hide Delay
+healthbar_numbers_vertical_offset = Health Numbers Vertical Offset
+healthbar_numbers_inside_bar = Show Health Numbers Inside Bar
+healthbar_numbers_auto_white = Auto White on Low Health (49%)
+healthbar_fill_margin_top = Health Bar Fill Top Margin
+healthbar_fill_margin_bottom = Health Bar Fill Bottom Margin
+boss_health_threshold = Boss Health Threshold
+boss_healthbar_fill_color = Boss Health Bar Fill Color (Hex):
+boss_healthbar_background_color = Boss Health Bar Background Color (Hex):
+boss_healthbar_width = Boss Health Bar Width
+boss_healthbar_height = Boss Health Bar Height
+boss_healthbar_bottom_position = Show Boss Health Bar at Bottom
+boss_healthbar_name_color = Boss Name Color (Hex):
+boss_reshow_on_phase_change = Show Boss Bar Again on Phase Change / Heal
+show_boss_healthbar_numbers = Show Boss Health Numbers
+boss_healthbar_numbers_color = Boss Health Numbers Color (Hex):
+boss_healthbar_fill_margin_top = Boss Health Bar Fill Top Margin
+boss_healthbar_fill_margin_bottom = Boss Health Bar Fill Bottom Margin
+boss_healthbar_fill_margin_left = Boss Health Bar Fill Left Margin
+boss_healthbar_fill_margin_right = Boss Health Bar Fill Right Margin
+healthbar_shape = Enemy Health Bar Shape
+boss_healthbar_shape = Boss Health Bar Shape
+shape_rectangle = Rectangle
+shape_rounded = Rounded
+corner_radius = Corner Radius
+boss_corner_radius = Boss Health Bar Corner Radius
+custom_texture_settings = === Custom Texture Settings ===
+use_custom_textures = Enable Custom Health Bar Textures
+trim_transparent_margins = Trim Transparent Margins from Fill Textures
+use_custom_enemy_background = Enable Custom Enemy Background
+use_custom_boss_background = Enable Custom Boss Background
+custom_texture_scale_mode = Texture Scale Mode
+scale_mode_stretch = Stretch to Fit
+scale_mode_aspect = Keep Aspect Ratio
+reload_textures = Reload Textures
+texture_path_info = Texture Path: DLL Directory/Texture/\nHpBar.png (Enemy Fill) | BG_Enemy.png (Enemy Background)\nHpBar_Boss.png (Boss Fill) | BG_Boss.png (Boss Background)
+save_config = Save Config
+reset_defaults = Reset to Defaults
+close_panel = Close Panel
+seconds = s
+display_tips = Click Save Config to apply changes immediately; disabled bars are removed.
+
+# Added in 2.2
+language_label = Language:
+shape_requires_texture = (Built-in texture supports the rectangle style only)
+damage_text_combine_combo = Combine Combo Damage Numbers
+damage_text_combo_window = Combo Combine Window
+damage_text_color_by_attack = Color Damage Numbers by Attack Type
+damage_text_critical_color = Critical Hit Color (Hex):
+damage_text_tool_color = Tool Damage Color (Hex):
+damage_text_skill_color = Skill Damage Color (Hex):
+damage_trail_enabled = Show Delayed Damage Trail
+damage_trail_color = Damage Trail Color (Hex):
+damage_trail_delay = Damage Trail Delay
+damage_trail_speed = Damage Trail Speed

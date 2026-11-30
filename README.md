@@ -92,7 +92,12 @@ dotnet build Silksong_HealthBar.sln -c Release -p:UseGameReferencePackages=true
 | Display | `ShowBossHealthBar` | `true` | BOSS 血条 |
 | Display | `ShowDamageText` | `true` | 伤害数字 |
 | Display | `ConfigGUI_Hotkey` | `Home` | 游戏内设置热键 |
+| Display | `Language` | `zh` | 配置面板语言（`Lang` 文件名，如 `zh`、`en`、`th`） |
+| DamageText | `CombineCombo` | `true` | 合并同一目标的连击伤害数字 |
+| DamageText | `ComboWindow` | `0.6` | 连击合并时间窗口（秒） |
+| DamageText | `ColorByAttackType` | `true` | 按攻击类型区分颜色（`CriticalColor`、`ToolColor`、`SkillColor`） |
 | HealthBar | `HideDelay` | `1.5` | 命中后自动隐藏延迟 |
+| HealthBar | `DamageTrailEnabled` | `true` | 普通与 BOSS 血条的延迟掉血效果 |
 | BossHealthBar | `HealthThreshold` | `105` | 最大血量大于该值时使用 BOSS 样式 |
 | BossHealthBar | `BossMaxHealth` | `3000` | 覆盖层接受的最大合理血量 |
 | BossHealthBar | `ReshowOnPhaseChange` | `true` | BOSS 血量恢复（如转阶段）时自动重新显示血条 |
@@ -102,6 +107,10 @@ dotnet build Silksong_HealthBar.sln -c Release -p:UseGameReferencePackages=true
 | CustomTexture | `BossBackgroundEnabled` | `false` | 使用 `BG_Boss.png` |
 
 其余尺寸、颜色、边距、字号、圆角与位置配置可在游戏内面板或配置文件中修改。
+
+## 配置面板语言
+
+面板内置中文（`zh`）、英文（`en`）和泰文（`th`）。如需新增或修改语言，在 DLL 同目录创建 `Lang/<代码>.lang`，例如 `BepInEx/plugins/HealthBar/Lang/ja.lang`，每行一个 `key = value`（UTF-8，`#` 开头为注释，`\n` 表示换行）。键名可参考 [`Silksong_HealthBar/Lang/en.lang`](Silksong_HealthBar/Lang/en.lang)。与内置语言同名的文件只覆盖其中包含的键，缺少的键回退到英文。新语言会以按钮形式出现在面板顶部。
 
 ## 开发与安全
 
